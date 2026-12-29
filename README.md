@@ -3,7 +3,8 @@
 [![CI](https://github.com/piterramon33/retention-uplift/actions/workflows/ci.yml/badge.svg)](https://github.com/piterramon33/retention-uplift/actions/workflows/ci.yml)
 
 Most retention programs send the offer to the customers most likely to leave.
-That sounds right and loses money. Some of those customers leave anyway. Some
+That sounds right, and it leaves most of the money on the table, or loses it
+once big spenders are put first. Some of those customers leave anyway. Some
 would have stayed anyway, and still collect the discount. And some are pushed
 out by the contact itself, because it reminds them to shop around.
 
@@ -15,13 +16,18 @@ customer are known.
 | who gets the offer (20,000-customer training campaign) | profit per 1,000 customers | share of best possible |
 |---|---|---|
 | everybody | −14,704 | − |
-| the 20% most likely to leave (churn risk) | **−654** | − |
+| the 20% with the most value at risk (churn risk × customer value) | **−654** | − |
 | nobody | 0 | 0% |
+| the 20% most likely to leave, ranked by the *true* churn probability | 389 | 17% |
 | uplift, X-learner, "contact if expected profit > 0" | 1,208 | 53% |
 | uplift, S-learner, "contact if expected profit > 0" | **1,876** | **82%** |
 | best possible (knowing the true effects) | 2,294 | 100% |
 
-Targeting by risk is worse than doing nothing.
+Ranking by value at risk, the common version that favors big spenders, is worse
+than doing nothing. Ranking by churn probability alone makes a little money, but
+even with a perfect churn model it reaches only 17% of what is possible. That
+row uses the true probabilities from the simulation, one draw of 200,000
+customers, not a fitted model, so it is the best case for risk targeting.
 
 ## The simulated world
 
@@ -94,7 +100,7 @@ Full tables are in [`reports/results.md`](reports/results.md).
 
 ### Profit by training size (rule: contact if expected profit > 0)
 
-| training campaign | S-learner | T-learner | X-learner | risk (top 20%) |
+| training campaign | S-learner | T-learner | X-learner | value at risk (top 20%) |
 |---|---|---|---|---|
 | 5,000 customers | **52%** (1,186 ± 124) | −15% (−347 ± 163) | 10% (221 ± 158) | −30% |
 | 20,000 | **82%** (1,876 ± 48) | 38% (871 ± 101) | 53% (1,208 ± 80) | −28% |
@@ -103,9 +109,10 @@ Full tables are in [`reports/results.md`](reports/results.md).
 The table gives the share of the best possible profit, with profit per 1,000
 customers in brackets. Three things stand out:
 
-1. **Risk targeting loses money at every size.** The top 20% by risk is full of
-   lost causes and sleeping dogs. More data does not fix it, because it answers
-   the wrong question.
+1. **Value-at-risk targeting loses money at every size.** Its top 20% is full
+   of lost causes and sleeping dogs. More data does not fix it, because it
+   answers the wrong question. Plain risk ranking does better, but stays far
+   below uplift even with perfect churn probabilities, as the first table shows.
 2. **The simplest uplift model wins with little data.** The X-learner is the
    textbook choice for an unbalanced campaign, but it only catches up with
    80,000 customers. At 5,000 the T-learner loses money.
@@ -152,7 +159,7 @@ tickets, but each kind of customer reacts as before.
 | best possible | 5,484 | | |
 | X-learner, positive | **4,053** ± 214 (74%) | 2,007 ± 566 | 3,450 ± 1,384 |
 | T-learner, positive | 3,599 ± 232 | 1,805 ± 819 | 2,334 ± 1,887 |
-| risk, top 20% | 1,249 ± 64 | −229 ± 698 | 1,738 ± 1,236 |
+| value at risk, top 20% | 1,249 ± 64 | −229 ± 698 | 1,738 ± 1,236 |
 
 The models carry over, because they learned how each kind of customer reacts.
 The old holdout understates the profit, since it measures the old population.
@@ -165,7 +172,7 @@ it. Nothing in the old campaign can show this.
 | best possible | 491 | | |
 | X-learner, positive | **−511** ± 112 | **+2,007** ± 566 | +169 ± 1,155 |
 | T-learner, positive | −980 ± 151 | +1,805 ± 819 | −821 ± 858 |
-| risk, top 20% | −2,282 ± 57 | −229 ± 698 | −2,371 ± 1,710 |
+| value at risk, top 20% | −2,282 ± 57 | −229 ± 698 | −2,371 ± 1,710 |
 
 This is the dangerous case. Every model now loses money. The old holdout still
 reports about **+2,000**, so a team re-using last quarter's test would report a
