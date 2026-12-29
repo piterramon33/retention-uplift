@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+dist/
+uv.lock
+.claude/
+out/
+reports_*.log
+profile.json

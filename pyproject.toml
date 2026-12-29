@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "retention-uplift"
+version = "0.1.0"
+description = "Decide who gets a retention offer by the change it makes, not by churn risk: uplift models (T- and X-learner) scored on profit against known true effects, chosen only with what a randomized holdout can show."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "piterramon33" }]
+requires-python = ">=3.12"
+keywords = ["uplift-modeling", "churn", "causal-inference", "marketing", "retention"]
+dependencies = ["numpy>=1.26", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+uplift = "uplift.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/uplift"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
