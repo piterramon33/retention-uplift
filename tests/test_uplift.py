@@ -77,3 +77,14 @@ def test_one_run_records_every_policy():
         assert key in r["true"]
     assert r["picked_by_holdout"] in r["holdout"]
     assert r["true"]["oracle_positive"] >= r["true"]["x_learner/positive"]
+
+
+def test_shifted_worlds_change_what_they_claim():
+    from uplift.shift import SCENARIOS
+
+    base = samples.describe(*samples.customers(30000, np.random.default_rng(5)))
+    mix = samples.describe(*samples.customers(30000, np.random.default_rng(5), SCENARIOS["mix"]))
+    weak = samples.describe(*samples.customers(30000, np.random.default_rng(5), SCENARIOS["weaker_offer"]))
+    assert mix["churn_without_offer"] > base["churn_without_offer"]
+    assert weak["mean_uplift"] < 0.6 * base["mean_uplift"]
+    assert abs(weak["churn_without_offer"] - base["churn_without_offer"]) < 0.01
