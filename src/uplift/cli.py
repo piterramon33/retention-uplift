@@ -2,6 +2,7 @@
 
   uplift plan                     simulate a campaign, fit the X-learner, show who to contact
   uplift evaluate                 the full comparison (slow), written to reports/
+  uplift shift                    the frozen models after the customers or the offer change
 """
 
 from __future__ import annotations
@@ -46,6 +47,18 @@ def cmd_evaluate(args) -> int:
     return 0
 
 
+def cmd_shift(args) -> int:
+    from . import shift
+
+    out = Path(args.reports)
+    out.mkdir(parents=True, exist_ok=True)
+    results = shift.run(out / "shift_runs.jsonl", list(range(args.seeds)))
+    text = shift.summarize(results)
+    (out / "shift.md").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="uplift", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -62,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sizes", default="5000,20000,80000")
     p.add_argument("--reports", default="reports")
     p.set_defaults(func=cmd_evaluate)
+
+    p = sub.add_parser("shift", help="score the frozen models after the customers or the offer change")
+    p.add_argument("--seeds", type=int, default=10)
+    p.add_argument("--reports", default="reports")
+    p.set_defaults(func=cmd_shift)
 
     args = parser.parse_args(argv)
     return args.func(args)
