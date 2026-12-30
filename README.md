@@ -18,16 +18,21 @@ customer are known.
 | everybody | −14,704 | − |
 | the 20% with the most value at risk (churn risk × customer value) | **−654** | − |
 | nobody | 0 | 0% |
-| the 20% most likely to leave, ranked by the *true* churn probability | 389 | 17% |
+| the 20% most likely to leave, ranked by the *true* churn probability | 436 ± 16 | 19% |
 | uplift, X-learner, "contact if expected profit > 0" | 1,208 | 53% |
 | uplift, S-learner, "contact if expected profit > 0" | **1,876** | **82%** |
 | best possible (knowing the true effects) | 2,294 | 100% |
 
 Ranking by value at risk, the common version that favors big spenders, is worse
 than doing nothing. Ranking by churn probability alone makes a little money, but
-even with a perfect churn model it reaches only 17% of what is possible. That
-row uses the true probabilities from the simulation, one draw of 200,000
-customers, not a fitted model, so it is the best case for risk targeting.
+even with a perfect churn model it reaches only 19% of what is possible. That
+row uses the true probabilities from the simulation, not a fitted model, so it
+is the best case for risk targeting. A better churn model would not rescue
+value at risk either: ranked by the *true* probability times customer value, it
+still loses 553 per 1,000. Both rows were computed after the freeze, on the
+same 10 test sets as the rest of the table
+([scripts/risk_baseline.py](scripts/risk_baseline.py),
+[reports/risk_baseline.md](reports/risk_baseline.md)).
 
 ## The simulated world
 
